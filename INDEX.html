@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>La Cola de Renato — Panel de Comando</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--cafe:#693e00;--cafe2:#7a4800;--damasco:#fbd37c;--damasco2:#fde8a8;--menta:#8ae7e4;--bg:#faf8f4;--surface:#ffffff;--surface2:#f5f0e8;--border:#e8e0d0;--border2:#d4c8b0;--text:#1a1208;--text2:#5a4a30;--text3:#9a8060;--r:10px;--rs:7px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lato',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:20px 16px 14px;border-bottom:1px solid var(--border)}
+.brand-circle{width:40px;height:40px;border-radius:50%;background:var(--cafe);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.brand-circle svg{width:22px;height:22px;fill:var(--damasco)}
+.brand-name{font-family:'Playfair Display',serif;font-size:15px;color:var(--cafe);line-height:1.2}
+.brand-sub{font-size:10px;color:var(--text3);margin-top:2px}
+.nav{padding:12px 10px;flex:1}
+.nav-sec{font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);padding:12px 8px 5px}
+.nav-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:none;background:transparent;border-radius:var(--rs);cursor:pointer;font-size:13px;font-weight:500;color:var(--text2);text-align:left;transition:background .15s}
+.nav-btn:hover{background:var(--surface2);color:var(--text)}
+.nav-btn.on{background:var(--damasco2);color:var(--cafe);font-weight:700}
+.nav-btn .ico{font-size:16px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--cafe);color:var(--damasco);font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px}
+.sidebar-foot{padding:12px;border-top:1px solid var(--border)}
+.pet-chip{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface2);border-radius:var(--rs)}
+.pet-chip-t{font-size:12px;font-weight:700;color:var(--text2)}
+.pet-chip-s{font-size:10px;color:var(--text3)}
+
+/* MAIN */
+.main{flex:1;min-width:0;padding:28px 32px;overflow-y:auto}
+.page{display:none}.page.on{display:block}
+.ph{margin-bottom:24px}
+.ph h1{font-family:'Playfair Display',serif;font-size:26px;color:var(--cafe);margin-bottom:3px}
+.ph p{font-size:13px;color:var(--text3)}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.mc-l{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.mc-v{font-size:24px;font-weight:700;color:var(--cafe)}
+
+/* PROGRESS */
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.prog-track{flex:1;height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;background:var(--cafe);border-radius:99px;transition:width .4s}
+.prog-pct{font-size:12px;color:var(--text3);min-width:32px;text-align:right;font-weight:600}
+
+/* TOOLBAR */
+.toolbar{display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{font-size:13px;padding:8px 11px;border:1px solid var(--border);border-radius:var(--rs);background:var(--surface);color:var(--text);outline:none;font-family:'Lato',sans-serif}
+.toolbar input{flex:1;min-width:160px}
+.toolbar input:focus,.toolbar select:focus{border-color:var(--cafe)}
+.btn{padding:8px 16px;font-size:13px;font-weight:600;border-radius:var(--rs);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn-p{background:var(--cafe);color:var(--damasco);border-color:var(--cafe)}
+.btn-p:hover{background:var(--cafe2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-teal{background:#0f6e56;color:#e1f5ee;border-color:#0f6e56}
+.btn-teal:hover{background:#0a5040}
+
+/* CHIPS */
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:4px 13px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .15s}
+.chip:hover{border-color:var(--cafe);color:var(--cafe)}
+.chip.on{background:var(--cafe);color:var(--damasco);border-color:var(--cafe)}
+
+/* TASKS */
+.task-list{display:flex;flex-direction:column;gap:5px}
+.ti{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);transition:border-color .15s}
+.ti:hover{border-color:var(--border2)}
+.ti.done .tt{text-decoration:line-through;color:var(--text3)}
+.ti-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--cafe);flex-shrink:0}
+.tt{flex:1;font-size:13px;color:var(--text);line-height:1.4}
+.tm{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.b-urgente{background:#fee2e2;color:#991b1b}
+.b-marketing{background:#fef3c7;color:#92400e}
+.b-proveedores{background:#d1fae5;color:#065f46}
+.b-finanzas{background:#dbeafe;color:#1e40af}
+.b-legal{background:#ede9fe;color:#4c1d95}
+.b-contenido{background:#f3f4f6;color:#374151}
+.b-catalogo{background:#ccfbf1;color:#134e4a}
+.av{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.av-carlos{background:#fef3c7;color:#92400e}
+.av-socia{background:#d1fae5;color:#065f46}
+.av-ambos{background:#ede9fe;color:#4c1d95}
+.xbtn{background:transparent;border:none;cursor:pointer;color:var(--text3);padding:3px 5px;border-radius:5px;font-size:14px;line-height:1}
+.xbtn:hover{background:#fee2e2;color:#991b1b}
+.sdiv{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;padding:14px 0 7px;display:flex;align-items:center;gap:8px}
+.sdiv::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* TOPICS */
+.topic-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;margin-bottom:9px;transition:border-color .15s}
+.topic-card:hover{border-color:var(--border2)}
+.tc-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:8px}
+.tc-title{font-size:14px;font-weight:700;color:var(--text);flex:1;line-height:1.4}
+.tc-notes{font-size:13px;color:var(--text2);line-height:1.6}
+.tc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding-top:9px;border-top:1px solid var(--border)}
+.tc-date{font-size:11px;color:var(--text3)}
+.note-ta{width:100%;font-size:12px;padding:9px 11px;border:1px solid var(--border);border-radius:var(--rs);background:var(--bg);color:var(--text);resize:vertical;min-height:80px;font-family:'Lato',sans-serif;margin-top:8px;display:none}
+.note-ta.open{display:block}
+
+/* RESUMEN AREAS */
+.area-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.area-row:last-child{border-bottom:none}
+.area-tr{flex:1;height:5px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.area-fill{height:100%;background:var(--cafe);border-radius:99px}
+
+/* QUICK LINKS */
+.quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:22px}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.qcard:hover{background:var(--damasco2);border-color:var(--cafe)}
+.qi{width:36px;height:36px;background:var(--surface2);border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.ql{font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px}
+.qs{font-size:11px;color:var(--text3)}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(26,18,8,.45);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r);padding:26px;width:100%;max-width:420px}
+.modal h3{font-family:'Playfair Display',serif;font-size:20px;color:var(--cafe);margin-bottom:18px}
+.modal label{font-size:11px;font-weight:700;color:var(--text3);display:block;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+.modal input,.modal textarea,.modal select{width:100%;font-size:13px;padding:9px 11px;border:1px solid var(--border);border-radius:var(--rs);background:var(--bg);color:var(--text);outline:none;font-family:'Lato',sans-serif}
+.modal textarea{resize:vertical;min-height:80px}
+.modal input:focus,.modal textarea:focus,.modal select:focus{border-color:var(--cafe)}
+.modal-acts{display:flex;gap:8px;margin-top:20px;justify-content:flex-end}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--cafe);color:var(--damasco);padding:11px 20px;border-radius:var(--rs);font-size:13px;font-weight:600;z-index:200;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text3);font-size:13px}
+.empty-ico{font-size:32px;margin-bottom:8px}
+
+/* PREVENTA BANNER */
+.banner{padding:16px 20px;background:var(--damasco2);border:1px solid var(--damasco);border-radius:var(--r);margin-top:22px}
+.banner-t{font-size:12px;font-weight:700;color:var(--cafe);margin-bottom:4px}
+.banner-d{font-size:13px;color:var(--cafe2)}
+
+@media(max-width:640px){
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;overflow-x:auto}
+  .nav{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
+  .nav-sec{display:none}
+  .brand{padding:12px}
+  .brand-circle{width:32px;height:32px;margin-bottom:0}
+  .sidebar-foot{display:none}
+  .main{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-circle">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.5"/><ellipse cx="5" cy="7.5" rx="2.2" ry="2.8"/><ellipse cx="19" cy="7.5" rx="2.2" ry="2.8"/><ellipse cx="7.5" cy="17" rx="2.2" ry="2.8"/><ellipse cx="16.5" cy="17" rx="2.2" ry="2.8"/></svg>
+    </div>
+    <div class="brand-name">La Cola de Renato</div>
+    <div class="brand-sub">Emporio · Panel de Comando</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">Principal</div>
+    <button class="nav-btn on" onclick="go('resumen',this)"><span class="ico">📊</span>Resumen<span class="nav-badge" id="nb-t" style="display:none">0</span></button>
+    <button class="nav-btn" onclick="go('tareas',this)"><span class="ico">✅</span>Tareas</button>
+    <div class="nav-sec">Investigación</div>
+    <button class="nav-btn" onclick="go('mercado',this)"><span class="ico">🔍</span>Mercado</button>
+    <button class="nav-btn" onclick="go('competencia',this)"><span class="ico">⚔️</span>Competencia</button>
+    <button class="nav-btn" onclick="go('ventas',this)"><span class="ico">💰</span>Ventas</button>
+    <button class="nav-btn" onclick="go('productos',this)"><span class="ico">📦</span>Productos</button>
+    <button class="nav-btn" onclick="go('contenido',this)"><span class="ico">📱</span>Contenido</button>
+    <button class="nav-btn" onclick="go('financiero',this)"><span class="ico">📈</span>Financiero</button>
+    <div class="nav-sec">Acciones</div>
+    <button class="nav-btn" onclick="openModal('m-task')"><span class="ico">➕</span>Nueva tarea</button>
+    <button class="nav-btn" onclick="openModal('m-topic')"><span class="ico">🔬</span>Nuevo tema</button>
+    <button class="nav-btn" onclick="exportar()"><span class="ico">💾</span>Exportar datos</button>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="pet-chip">
+      <span style="font-size:20px">🐾</span>
+      <div><div class="pet-chip-t">Rayas & Mora</div><div class="pet-chip-s">las musas del emporio</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+
+  <div id="p-resumen" class="page on">
+    <div class="ph"><h1 id="res-title">Bienvenido 👋</h1><p id="res-date"></p></div>
+    <div class="metrics" id="res-metrics"></div>
+    <div class="prog-row"><span style="font-size:12px;color:var(--text3);font-weight:600">Avance general</span><div class="prog-track"><div class="prog-fill" id="res-bar" style="width:0%"></div></div><span class="prog-pct" id="res-pct">0%</span></div>
+    <p style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:10px">Avance por área</p>
+    <div id="res-areas"></div>
+    <div class="banner"><div class="banner-t">🐾 Preventa objetivo: 23 de mayo</div><div class="banner-d">Faltan <strong id="dias-prev"></strong> días — activa Instagram y contacta PetFamily Foods primero.</div></div>
+    <div class="quick-grid">
+      <div class="qcard" onclick="go('tareas',document.querySelectorAll('.nav-btn')[1])"><div class="qi">✅</div><div><div class="ql">Ver tareas</div><div class="qs">Gestionar pendientes</div></div></div>
+      <div class="qcard" onclick="openModal('m-task')"><div class="qi">➕</div><div><div class="ql">Nueva tarea</div><div class="qs">Agregar pendiente rápido</div></div></div>
+      <div class="qcard" onclick="openModal('m-topic')"><div class="qi">🔬</div><div><div class="ql">Nuevo tema</div><div class="qs">Guardar investigación</div></div></div>
+      <div class="qcard" onclick="exportar()"><div class="qi">💾</div><div><div class="ql">Exportar datos</div><div class="qs">Backup en JSON</div></div></div>
+    </div>
+  </div>
+
+  <div id="p-tareas" class="page">
+    <div class="ph"><h1>Tareas</h1><p>Gestiona y asigna todo el trabajo del emporio</p></div>
+    <div class="toolbar">
+      <input type="text" id="nt-t" placeholder="Nueva tarea... (Enter para agregar)" />
+      <select id="nt-a"><option value="urgente">🔴 Urgente</option><option value="marketing">🟡 Marketing</option><option value="proveedores">🟢 Proveedores</option><option value="finanzas">🔵 Finanzas</option><option value="legal">🟣 Legal</option><option value="contenido">⚫ Contenido</option><option value="catalogo">🩵 Catálogo</option></select>
+      <select id="nt-w"><option value="carlos">Carlos</option><option value="socia">Socia</option><option value="ambos">Ambos</option></select>
+      <button class="btn btn-p" onclick="addTask()">+ Agregar</button>
+    </div>
+    <div class="prog-row"><div class="prog-track"><div class="prog-fill" id="t-bar" style="width:0%"></div></div><span class="prog-pct" id="t-pct">0%</span></div>
+    <div class="chips" id="fchips">
+      <button class="chip on" onclick="setF('todas',this)">Todas</button>
+      <button class="chip" onclick="setF('pendientes',this)">Pendientes</button>
+      <button class="chip" onclick="setF('urgente',this)">Urgente</button>
+      <button class="chip" onclick="setF('marketing',this)">Marketing</button>
+      <button class="chip" onclick="setF('proveedores',this)">Proveedores</button>
+      <button class="chip" onclick="setF('legal',this)">Legal</button>
+      <button class="chip" onclick="setF('contenido',this)">Contenido</button>
+      <button class="chip" onclick="setF('catalogo',this)">Catálogo</button>
+      <button class="chip" onclick="setF('carlos',this)">Carlos</button>
+      <button class="chip" onclick="setF('socia',this)">Socia</button>
+    </div>
+    <div class="task-list" id="task-list"></div>
+  </div>
+
+  <div id="p-mercado" class="page"></div>
+  <div id="p-competencia" class="page"></div>
+  <div id="p-ventas" class="page"></div>
+  <div id="p-productos" class="page"></div>
+  <div id="p-contenido" class="page"></div>
+  <div id="p-financiero" class="page"></div>
+
+</main>
+
+<!-- MODAL TAREA -->
+<div class="modal-bg" id="m-task">
+  <div class="modal">
+    <h3>Nueva tarea</h3>
+    <label>Descripción</label><input type="text" id="mt-text" placeholder="¿Qué hay que hacer?"/>
+    <label>Área</label>
+    <select id="mt-area"><option value="urgente">Urgente</option><option value="marketing">Marketing</option><option value="proveedores">Proveedores</option><option value="finanzas">Finanzas</option><option value="legal">Legal</option><option value="contenido">Contenido</option><option value="catalogo">Catálogo</option></select>
+    <label>Asignar a</label>
+    <select id="mt-who"><option value="carlos">Carlos</option><option value="socia">Socia</option><option value="ambos">Ambos</option></select>
+    <div class="modal-acts"><button class="btn" onclick="closeModal('m-task')">Cancelar</button><button class="btn btn-p" onclick="addTaskModal()">Crear tarea</button></div>
+  </div>
+</div>
+
+<!-- MODAL TEMA -->
+<div class="modal-bg" id="m-topic">
+  <div class="modal">
+    <h3>Nuevo tema de investigación</h3>
+    <label>Título</label><input type="text" id="mtp-title" placeholder="Ej: Precios de competidores en Puerto Varas"/>
+    <label>Categoría</label>
+    <select id="mtp-cat"><option value="mercado">Mercado</option><option value="competencia">Competencia</option><option value="ventas">Ventas</option><option value="productos">Productos</option><option value="contenido">Contenido</option><option value="financiero">Financiero</option></select>
+    <label>Notas</label><textarea id="mtp-notes" placeholder="Lo que encontraste o quieres investigar..."></textarea>
+    <div class="modal-acts"><button class="btn" onclick="closeModal('m-topic')">Cancelar</button><button class="btn btn-teal" onclick="addTopicModal()">Guardar tema</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TK='lcdr_tasks_v5',TPK='lcdr_topics_v5';
+const ABADGE={urgente:'b-urgente',marketing:'b-marketing',proveedores:'b-proveedores',finanzas:'b-finanzas',legal:'b-legal',contenido:'b-contenido',catalogo:'b-catalogo'};
+const CBADGE={mercado:'b-finanzas',competencia:'b-urgente',ventas:'b-marketing',productos:'b-catalogo',contenido:'b-contenido',financiero:'b-legal'};
+const AINIT={carlos:'CA',socia:'SO',ambos:'A+'};
+const CATS={mercado:{ico:'🔍',label:'Mercado'},competencia:{ico:'⚔️',label:'Competencia'},ventas:{ico:'💰',label:'Ventas'},productos:{ico:'📦',label:'Productos'},contenido:{ico:'📱',label:'Contenido'},financiero:{ico:'📈',label:'Financiero'}};
+
+let tasks=[],topics=[],filt='todas',currentPage='resumen';
+
+function defTasks(){return[
+  {id:1,text:'Llamar SERCOTEC 600 600 2000 — convocatoria 2026 Los Lagos',area:'legal',who:'carlos',done:false},
+  {id:2,text:'Contactar PetFamily Foods para ser punto de venta oficial',area:'proveedores',who:'carlos',done:false},
+  {id:3,text:'Publicar primera historia en @lacoladerenato "Algo viene..."',area:'marketing',who:'ambos',done:false},
+  {id:4,text:'Iniciar trámite formalización persona natural en SII',area:'legal',who:'carlos',done:false},
+  {id:5,text:'Enviar mensaje de presentación a Sunipet',area:'proveedores',who:'carlos',done:false},
+  {id:6,text:'Armar lista de 30 contactos para preventa 23/05',area:'marketing',who:'ambos',done:false},
+  {id:7,text:'Revisar respuestas encuesta Google Forms',area:'marketing',who:'ambos',done:false},
+  {id:8,text:'Cargar 15 fichas de productos en MercadoLibre',area:'catalogo',who:'socia',done:false},
+  {id:9,text:'Decidir versión definitiva del logo (café, damasco o menta)',area:'marketing',who:'ambos',done:false},
+];}
+
+function defTopics(){return[
+  {id:1,title:'Marcas más vendidas en MercadoLibre Chile',cat:'mercado',notes:'Bravery #1 MLC, Pro Plan Optitract Urinary, Royal Canin Mini Adult, Brit Care Razas Pequeñas, Natural & Delicious Castrados. Alta rotación en alimentos premium 7–12 kg.',date:'2026-05-08'},
+  {id:2,title:'Quejas #1 de clientes contra competidores',cat:'competencia',notes:'SuperZoo, Petco, PetHome, PetHappy: despacho tardío y cero comunicación. Fuente SERNAC y Reclamos.cl. Esta es nuestra ventaja competitiva más importante.',date:'2026-05-08'},
+  {id:3,title:'Fondos SERCOTEC disponibles 2026',cat:'financiero',notes:'Capital Semilla $3.5M + Capital Abeja $3.5M = potencial $7M no reembolsable. Requiere sin inicio de actividades SII primera categoría. Llamar 600 600 2000.',date:'2026-05-08'},
+  {id:4,title:'PetFamily Foods — modelo punto de venta',cat:'productos',notes:'Venta directa, no mayoristas. Beneficios: cursos gratis, carpeta RRSS, nota crédito 150 días. +187k seguidores IG. Mínimo 10 sacos por producto.',date:'2026-05-08'},
+  {id:5,title:'5 pilares de contenido Instagram',cat:'contenido',notes:'Productos 2x/sem, Educación por raza 2x/sem, Alertas seguridad 1x, Historias reales 1x (Rayas, Mora, clientes), Tip veterinario 1x. Alianza canje con Dr. Michel de Rucalaf.',date:'2026-05-08'},
+  {id:6,title:'Suscripción mensual Pack Renato',cat:'ventas',notes:'10% de descuento, recordatorio recompra por WhatsApp. Diferenciador clave frente a cadenas. Activar en mes 3 del plan según proyección financiera.',date:'2026-05-08'},
+  {id:7,title:'Estrategia de alianzas veterinarias',cat:'ventas',notes:'Canje de vitrina: dar visibilidad a veterinarios a cambio de recomendaciones. Formato "Tip de la semana con Dr. Michel". Costo $0.',date:'2026-05-08'},
+];}
+
+function load(){
+  try{tasks=JSON.parse(localStorage.getItem(TK))||defTasks();}catch(e){tasks=defTasks();}
+  try{topics=JSON.parse(localStorage.getItem(TPK))||defTopics();}catch(e){topics=defTopics();}
+  renderAll();
+  initDate();
+  diasPreventa();
+}
+
+function save(){
+  localStorage.setItem(TK,JSON.stringify(tasks));
+  localStorage.setItem(TPK,JSON.stringify(topics));
+}
+
+function renderAll(){renderResumen();renderTasks();renderAllTopics();updateBadge();}
+
+function initDate(){
+  const d=new Date();
+  const t=document.getElementById('res-title');
+  const dt=document.getElementById('res-date');
+  const h=d.getHours();
+  const g=h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches';
+  if(t)t.textContent=g+', Carlos 👋';
+  if(dt)dt.textContent=d.toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function diasPreventa(){
+  const el=document.getElementById('dias-prev');
+  if(!el)return;
+  const target=new Date('2026-05-23');
+  const today=new Date();today.setHours(0,0,0,0);
+  const diff=Math.ceil((target-today)/(1000*60*60*24));
+  el.textContent=Math.max(0,diff);
+}
+
+function updateBadge(){
+  const p=tasks.filter(t=>!t.done).length;
+  const b=document.getElementById('nb-t');
+  if(b){b.textContent=p;b.style.display=p>0?'':'none';}
+}
+
+function renderResumen(){
+  const done=tasks.filter(t=>t.done).length,tot=tasks.length;
+  const pct=tot?Math.round(done/tot*100):0;
+  const bar=document.getElementById('res-bar'),pp=document.getElementById('res-pct');
+  if(bar)bar.style.width=pct+'%';if(pp)pp.textContent=pct+'%';
+  const mc=document.getElementById('res-metrics');
+  if(mc)mc.innerHTML=`<div class="mc"><div class="mc-l">Total tareas</div><div class="mc-v">${tot}</div></div><div class="mc"><div class="mc-l">Completadas</div><div class="mc-v">${done}</div></div><div class="mc"><div class="mc-l">Pendientes</div><div class="mc-v">${tot-done}</div></div><div class="mc"><div class="mc-l">Avance</div><div class="mc-v">${pct}%</div></div><div class="mc"><div class="mc-l">Temas invest.</div><div class="mc-v">${topics.length}</div></div>`;
+  const areas={};
+  tasks.forEach(t=>{if(!areas[t.area])areas[t.area]={t:0,d:0};areas[t.area].t++;if(t.done)areas[t.area].d++;});
+  let html='';
+  Object.entries(areas).forEach(([a,v])=>{
+    const p=Math.round(v.d/v.t*100);
+    const bc=ABADGE[a]||'b-contenido';
+    html+=`<div class="area-row"><span class="badge ${bc}" style="min-width:85px;text-align:center">${a}</span><div class="area-tr"><div class="area-fill" style="width:${p}%"></div></div><span style="font-size:11px;color:var(--text3);min-width:70px;text-align:right">${v.d}/${v.t} · ${p}%</span></div>`;
+  });
+  const ar=document.getElementById('res-areas');
+  if(ar)ar.innerHTML=html||'<p style="font-size:13px;color:var(--text3)">Sin tareas aún.</p>';
+}
+
+function renderTasks(){
+  const el=document.getElementById('task-list');if(!el)return;
+  let list=[...tasks];
+  if(filt==='pendientes')list=list.filter(t=>!t.done);
+  else if(filt==='carlos')list=list.filter(t=>t.who==='carlos');
+  else if(filt==='socia')list=list.filter(t=>t.who==='socia');
+  else if(filt!=='todas')list=list.filter(t=>t.area===filt);
+  const done=tasks.filter(t=>t.done).length,tot=tasks.length;
+  const pct=tot?Math.round(done/tot*100):0;
+  const bar=document.getElementById('t-bar'),pp=document.getElementById('t-pct');
+  if(bar)bar.style.width=pct+'%';if(pp)pp.textContent=pct+'%';
+  if(!list.length){el.innerHTML='<div class="empty"><div class="empty-ico">✅</div><p>Sin tareas en esta categoría</p></div>';return;}
+  const pend=list.filter(t=>!t.done),comp=list.filter(t=>t.done);
+  let html='';
+  pend.forEach(t=>html+=tRow(t));
+  if(comp.length){html+=`<div class="sdiv">Completadas (${comp.length})</div>`;comp.forEach(t=>html+=tRow(t));}
+  el.innerHTML=html;
+}
+
+function tRow(t){
+  const bc=ABADGE[t.area]||'b-contenido';
+  const ac='av-'+(t.who||'ambos');
+  const ai=AINIT[t.who||'ambos'];
+  return `<div class="ti${t.done?' done':''}"><input type="checkbox" class="ti-cb" ${t.done?'checked':''} onchange="toggle(${t.id})"/><span class="tt">${t.text}</span><div class="tm"><span class="badge ${bc}">${t.area}</span><div class="av ${ac}" title="${t.who}">${ai}</div><button class="xbtn" onclick="delT(${t.id})" title="Eliminar">✕</button></div></div>`;
+}
+
+function addTask(){
+  const inp=document.getElementById('nt-t');
+  const a=document.getElementById('nt-a').value;
+  const w=document.getElementById('nt-w').value;
+  if(!inp.value.trim())return;
+  tasks.unshift({id:Date.now(),text:inp.value.trim(),area:a,who:w,done:false});
+  inp.value='';save();renderTasks();renderResumen();updateBadge();toast('Tarea agregada 🐾');
+}
+function addTaskModal(){
+  const t=document.getElementById('mt-text').value.trim();if(!t)return;
+  const a=document.getElementById('mt-area').value,w=document.getElementById('mt-who').value;
+  tasks.unshift({id:Date.now(),text:t,area:a,who:w,done:false});
+  document.getElementById('mt-text').value='';
+  closeModal('m-task');save();renderAll();toast('Tarea creada 🐾');
+}
+function toggle(id){const t=tasks.find(t=>t.id===id);if(t)t.done=!t.done;save();renderTasks();renderResumen();updateBadge();}
+function delT(id){if(!confirm('¿Eliminar esta tarea?'))return;tasks=tasks.filter(t=>t.id!==id);save();renderAll();toast('Tarea eliminada');}
+function setF(f,btn){filt=f;document.querySelectorAll('#fchips .chip').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTasks();}
+
+function renderAllTopics(){
+  Object.keys(CATS).forEach(cat=>{
+    const el=document.getElementById('p-'+cat);if(!el)return;
+    const m=CATS[cat];
+    const list=topics.filter(t=>t.cat===cat);
+    let html=`<div class="ph"><h1>${m.ico} ${m.label}</h1><p>Temas de investigación · ${list.length} entrada${list.length!==1?'s':''}</p></div>
+    <div class="toolbar"><input type="text" id="ni-${cat}" placeholder="Nuevo tema de ${m.label.toLowerCase()}..."/><button class="btn btn-teal" onclick="addTopicInline('${cat}')">+ Agregar</button></div>
+    <div id="tlist-${cat}">`;
+    if(!list.length)html+='<div class="empty"><div class="empty-ico">'+m.ico+'</div><p>Sin temas aún. Agrega tu primera investigación.</p></div>';
+    else list.forEach(t=>html+=topicCard(t));
+    html+='</div>';
+    el.innerHTML=html;
+  });
+}
+
+function topicCard(t){
+  const bc=CBADGE[t.cat]||'b-contenido';
+  const esc=t.title.replace(/'/g,"\\'");
+  return `<div class="topic-card" id="tc-${t.id}">
+    <div class="tc-head"><span class="tc-title">${t.title}</span><span class="badge ${bc}">${t.cat}</span><button class="xbtn" onclick="delTopic(${t.id})" title="Eliminar">✕</button></div>
+    <p class="tc-notes" id="tn-${t.id}">${t.notes}</p>
+    <textarea class="note-ta" id="ta-${t.id}" onblur="saveNote(${t.id})">${t.notes}</textarea>
+    <div class="tc-foot"><span class="tc-date">${t.date}</span>
+    <div style="display:flex;gap:6px"><button class="btn btn-sm" onclick="toggleNote(${t.id})">✏️ Editar notas</button></div></div>
+  </div>`;
+}
+
+function addTopicInline(cat){
+  const inp=document.getElementById('ni-'+cat);if(!inp||!inp.value.trim())return;
+  const today=new Date().toISOString().split('T')[0];
+  topics.unshift({id:Date.now(),title:inp.value.trim(),cat,notes:'Sin notas aún. Haz clic en "Editar notas" para agregar información.',date:today});
+  inp.value='';save();renderAllTopics();renderResumen();toast('Tema guardado 🔍');
+}
+function addTopicModal(){
+  const title=document.getElementById('mtp-title').value.trim();if(!title)return;
+  const cat=document.getElementById('mtp-cat').value;
+  const notes=document.getElementById('mtp-notes').value.trim()||'Sin notas aún.';
+  const today=new Date().toISOString().split('T')[0];
+  topics.unshift({id:Date.now(),title,cat,notes,date:today});
+  document.getElementById('mtp-title').value='';document.getElementById('mtp-notes').value='';
+  closeModal('m-topic');save();renderAllTopics();renderResumen();toast('Tema guardado 🔍');
+}
+function toggleNote(id){
+  const ta=document.getElementById('ta-'+id);
+  const tn=document.getElementById('tn-'+id);
+  if(ta){ta.classList.toggle('open');if(ta.classList.contains('open'))ta.focus();}
+  if(tn)tn.style.display=ta.classList.contains('open')?'none':'';
+}
+function saveNote(id){
+  const ta=document.getElementById('ta-'+id);if(!ta)return;
+  const t=topics.find(t=>t.id===id);
+  if(t){t.notes=ta.value;save();renderAllTopics();toast('Notas actualizadas');}
+}
+function delTopic(id){
+  if(!confirm('¿Eliminar este tema?'))return;
+  topics=topics.filter(t=>t.id!==id);save();renderAllTopics();renderResumen();toast('Tema eliminado');
+}
+
+function go(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  const p=document.getElementById('p-'+name);if(p)p.classList.add('on');
+  if(btn)btn.classList.add('on');
+  currentPage=name;
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+function exportar(){
+  const data={fecha:new Date().toISOString(),tareas:tasks,temas:topics,version:'2.0'};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;
+  a.download='lcdr_panel_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();URL.revokeObjectURL(url);
+  toast('Datos exportados 💾');
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.activeElement.id==='nt-t')addTask();
+  if(e.key==='Escape')document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open'));
+});
+
+load();
+</script>
+</body>
+</html>
